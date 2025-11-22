@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodTunes - Music for Your Mood</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --happy: #FFD166;
+            --sad: #6A8EAE;
+            --energetic: #EF476F;
+            --stressed: #06D6A0;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--energetic), var(--happy));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .main-content {
+            display: grid;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .mood-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mood-option {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .mood-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .mood-option.active {
+            border-color: currentColor;
+            transform: scale(1.05);
+        }
+
+        .mood-option.happy { color: var(--happy); }
+        .mood-option.sad { color: var(--sad); }
+        .mood-option.energetic { color: var(--energetic); }
+        .mood-option.stressed { color: var(--stressed); }
+
+        .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .language-selector {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .language-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 2px solid transparent;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .language-btn.active {
+            background: linear-gradient(45deg, var(--energetic), var(--happy));
+            border-color: var(--light);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--energetic), var(--happy));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 71, 111, 0.4);
+        }
+
+        .music-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .music-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--happy);
+        }
+
+        .music-card p {
+            margin: 8px 0;
+            opacity: 0.9;
+        }
+
+        .music-card a {
+            color: var(--energetic);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .music-card a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--energetic);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .timeline-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-left: 4px solid var(--energetic);
+        }
+
+        .timeline-track {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .timeline-mood {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .timeline-date {
+            opacity: 0.6;
+            font-size: 0.8rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .mood-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 MoodTunes</h1>
+            <p>Select your mood and discover the perfect music match</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Mood Selection -->
+            <div class="section">
+                <h2>How are you feeling today?</h2>
+                <div class="mood-options">
+                    <div class="mood-option happy" data-mood="happy">
+                        <div class="emoji">😊</div>
+                        <span>Happy</span>
+                    </div>
+                    <div class="mood-option sad" data-mood="sad">
+                        <div class="emoji">😢</div>
+                        <span>Sad</span>
+                    </div>
+                    <div class="mood-option energetic" data-mood="energetic">
+                        <div class="emoji">⚡</div>
+                        <span>Energetic</span>
+                    </div>
+                    <div class="mood-option stressed" data-mood="stressed">
+                        <div class="emoji">��</div>
+                        <span>Stressed</span>
+                    </div>
+                </div>
+
+                <div class="language-selector">
+                    <button class="language-btn active" data-language="english">English</button>
+                    <button class="language-btn" data-language="tamil">தமிழ் (Tamil)</button>
+                </div>
+
+                <div id="currentMood" class="hidden">
+                    <p style="text-align: center; margin: 15px 0;">
+                        Selected: <strong id="moodText"></strong> • <strong id="languageText"></strong>
+                    </p>
+                    <button id="getRecommendation" class="btn-primary">Get Music Recommendation</button>
+                </div>
+            </div>
+
+            <!-- Music Recommendation -->
+            <div class="section">
+                <h2>Your Music Match</h2>
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Finding your perfect match...</p>
+                </div>
+                <div id="musicResult" class="music-card hidden">
+                    <!-- Music result will appear here -->
+                </div>
+            </div>
+
+            <!-- Mood History -->
+            <div class="section">
+                <h2>Your Mood Journey</h2>
+                <div id="timeline">
+                    <!-- Timeline items will appear here -->
+                </div>
+                <div id="emptyTimeline" style="text-align: center; opacity: 0.6; padding: 40px;">
+                    <p>Your mood history will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let selectedMood = null;
+        let selectedLanguage = 'english';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mood selection
+            document.querySelectorAll('.mood-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    selectMood(this.dataset.mood);
+                });
+            });
+
+            // Language selection
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectLanguage(this.dataset.language);
+                });
+            });
+
+            // Recommendation button
+            document.getElementById('getRecommendation').addEventListener('click', getMusicRecommendation);
+
+            // Load initial history
+            loadMoodHistory();
+        });
+
+        function selectMood(mood) {
+            selectedMood = mood;
+            
+            // Update UI
+            document.querySelectorAll('.mood-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show selection
+            document.getElementById('moodText').textContent = mood.charAt(0).toUpperCase() + mood.slice(1);
+            document.getElementById('currentMood').classList.remove('hidden');
+            
+            // Hide previous result
+            document.getElementById('musicResult').classList.add('hidden');
+        }
+
+        function selectLanguage(language) {
+            selectedLanguage = language;
+            
+            // Update UI
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            document.getElementById('languageText').textContent = language === 'tamil' ? 'தமிழ்' : 'English';
+        }
+
+        async function getMusicRecommendation() {
+            if (!selectedMood) {
+                alert('Please select a mood first!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('musicResult').classList.add('hidden');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/recommend-music`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        mood: selectedMood,
+                        language: selectedLanguage
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to get recommendation');
+                }
+
+                const data = await response.json();
+                displayMusicResult(data);
+
+                // Reload history
+                loadMoodHistory();
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message + '\n\nMake sure the backend server is running on port 5000.');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function displayMusicResult(track) {
+            const resultDiv = document.getElementById('musicResult');
+            
+            resultDiv.innerHTML = `
+                <h3>${track.track}</h3>
+                <p><strong>Artist:</strong> ${track.artist}</p>
+                <p><strong>Genre:</strong> ${track.genre}</p>
+                <p><strong>Language:</strong> ${track.language}</p>
+                <p><strong>Listen:</strong> <a href="${track.link}" target="_blank">${track.link}</a></p>
+                <p style="margin-top: 15px; opacity: 0.8;">
+                    <em>Perfect for your ${selectedMood} mood! 🎵</em>
+                </p>
+            `;
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        async function loadMoodHistory() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/mood-history`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load history');
+                }
+
+                const history = await response.json();
+                const timeline = document.getElementById('timeline');
+                const emptyTimeline = document.getElementById('emptyTimeline');
+
+                timeline.innerHTML = '';
+
+                if (history && history.length > 0) {
+                    emptyTimeline.classList.add('hidden');
+                    
+                    // Show last 5 entries
+                    history.slice(0, 5).forEach(item => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'timeline-item';
+                        
+                        const date = new Date(item.timestamp).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        
+                        itemDiv.innerHTML = `
+                            <div class="timeline-track">${item.track} - ${item.artist}</div>
+                            <div class="timeline-mood">Feeling ${item.mood} • ${item.language}</div>
+                            <div class="timeline-date">${date}</div>
+                        `;
+                        
+                        timeline.appendChild(itemDiv);
+                    });
+                } else {
+                    emptyTimeline.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        // Test backend connection on load
+        async function testBackend() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    console.log('✅ Backend connected');
+                }
+            } catch (error) {
+                console.log('❌ Backend not connected - make sure to start the backend server');
+            }
+        }
+
+        testBackend();
+    </script>
+</body>
+</html>

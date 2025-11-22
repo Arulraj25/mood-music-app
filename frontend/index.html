@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodTunes - Spotify Music</title>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 MoodTunes</h1>
+            <p>Select your mood and discover perfect music from Spotify</p>
+            <div id="apiStatus" class="api-status disconnected">
+                Spotify: Checking...
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Mood Selection -->
+            <section class="section mood-selector">
+                <h2>How are you feeling today?</h2>
+                <div class="mood-options">
+                    <div class="mood-option happy" data-mood="happy">
+                        <div class="emoji">😊</div>
+                        <span>Happy</span>
+                    </div>
+                    <div class="mood-option sad" data-mood="sad">
+                        <div class="emoji">😢</div>
+                        <span>Sad</span>
+                    </div>
+                    <div class="mood-option energetic" data-mood="energetic">
+                        <div class="emoji">⚡</div>
+                        <span>Energetic</span>
+                    </div>
+                    <div class="mood-option stressed" data-mood="stressed">
+                        <div class="emoji">😫</div>
+                        <span>Stressed</span>
+                    </div>
+                </div>
+
+                <div class="language-selector">
+                    <h3>Choose Language:</h3>
+                    <div class="language-options">
+                        <button class="language-btn active" data-language="english">English</button>
+                        <button class="language-btn" data-language="tamil">தமிழ் (Tamil)</button>
+                    </div>
+                </div>
+
+                <div id="currentMood" class="hidden">
+                    <div class="selected-mood">
+                        <span>Selected: <strong id="moodText"></strong></span>
+                        <span>Language: <strong id="languageText"></strong></span>
+                    </div>
+                    <button id="getRecommendation" class="btn-primary">
+                        Get Spotify Recommendation
+                    </button>
+                </div>
+            </section>
+
+            <!-- Music Recommendation -->
+            <section class="section music-recommendation">
+                <h2>Your Music Match</h2>
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Searching Spotify for your perfect match...</p>
+                </div>
+                <div id="musicResult" class="music-card hidden">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Top Tracks -->
+            <section class="section top-tracks">
+                <h2>Your Top Spotify Tracks</h2>
+                <button id="loadTopTracks" class="btn-secondary">Load My Top Tracks</button>
+                <div id="topTracksLoading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Loading your top tracks...</p>
+                </div>
+                <div id="topTracksResult" class="tracks-grid">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Search -->
+            <section class="section search-section">
+                <h2>Search Spotify</h2>
+                <div class="search-box">
+                    <input type="text" id="searchQuery" placeholder="Search for songs, artists...">
+                    <button id="searchBtn" class="btn-primary">Search</button>
+                </div>
+                <div id="searchResults" class="search-results">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="scripts/app.js"></script>
+</body>
+</html>
